@@ -1,4 +1,3 @@
-from flask import Flask, render_template, request
 from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
@@ -306,4 +305,4 @@ def admin_orders():
 
     return render_template("admin_orders.html", orders=orders)
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
