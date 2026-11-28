@@ -7,7 +7,8 @@ from flask_login import LoginManager, UserMixin, login_user, logout_user, login_
 from datetime import timedelta
 from flask import session
 app = Flask(__name__)
-import os
+import os 
+import re
 
 app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
 
@@ -15,6 +16,7 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = os.environ.get("HTTPS_ENABLED", "false").lower() == "true"
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
+app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
 
 csrf = CSRFProtect(app)
 login_manager = LoginManager()
@@ -76,11 +78,11 @@ def register():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
 
-        if not username or len(username) > 50:
-            return "Invalid username", 400
-
-        if len(password) < 8:
-            return "Password must contain at least 8 characters", 400
+        if not re.fullmatch(r"[a-zA-Z0-9_]{1,20}", username):
+            return "Username must contain 1 to 20 letters, numbers or underscores", 400
+            
+        if not 8 <= len(password) <= 12:
+            return "Password must contain between 8 and 12 characters", 400
 
         existing_user = db.session.execute(
             db.select(User).filter_by(username=username)
