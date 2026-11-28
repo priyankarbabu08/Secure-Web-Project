@@ -25,7 +25,20 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///restaurant.db"
 
 # Initialize database
 db = SQLAlchemy(app)
-
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "frame-ancestors 'none'; "
+        "form-action 'self'; "
+        "base-uri 'self'; "
+        "object-src 'none'"
+    )
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cache-Control"] = "no-store"
+    return response
 # Menu table
 class MenuItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
