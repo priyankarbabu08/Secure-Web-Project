@@ -6,6 +6,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from datetime import timedelta
 from flask import session
+from sqlalchemy import event
 app = Flask(__name__)
 import os 
 import re
@@ -27,6 +28,12 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///restaurant.db"
 
 # Initialize database
 db = SQLAlchemy(app)
+with app.app_context():
+    @event.listens_for(db.engine, "connect")
+    def enable_foreign_keys(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
 @app.after_request
 def add_security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
