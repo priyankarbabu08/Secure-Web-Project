@@ -4,10 +4,18 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+from datetime import timedelta
+from flask import session
 app = Flask(__name__)
 import os
 
 app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("HTTPS_ENABLED", "false").lower() == "true"
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
+
 csrf = CSRFProtect(app)
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -98,7 +106,7 @@ def login():
 
         if user and check_password_hash(user.password_hash, password):
             login_user(user)
-
+            session.permanent = True
             if user.role == "admin":
                  return redirect(url_for("admin_dashboard"))
 
