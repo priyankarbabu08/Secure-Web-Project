@@ -130,14 +130,16 @@ def login():
         if user and check_password_hash(user.password_hash, password):
             login_user(user)
             session.permanent = True
-            if user.role == "admin":
-                 return redirect(url_for("admin_dashboard"))
 
-        return redirect(url_for("dashboard"))
+            if user.role == "admin":
+                return redirect(url_for("admin_dashboard"))
+
+            return redirect(url_for("dashboard"))
 
         return "Invalid username or password", 401
 
     return render_template("login.html")
+
 @app.route("/logout", methods=["POST"])
 @login_required
 def logout():
